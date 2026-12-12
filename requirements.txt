@@ -1,0 +1,7 @@
+# StaveGrain has no third-party runtime dependencies: the tool is standard
+# library only, so `pip install -r requirements.txt` is a valid, empty install.
+#
+# The test suite needs pytest. It is declared (and pinned to a real released
+# version) in pyproject.toml under [project.optional-dependencies] test:
+#
+#     python3 -m pip install -e ".[test]"

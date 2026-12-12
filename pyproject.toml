@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stavegrain"
+version = "0.1.0"
+description = "Barrel stave moisture log, grain orientation checker and toasting schedule planner."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["cooperage", "staves", "moisture", "grain", "toasting", "cli"]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest==8.3.3"]
+
+[project.scripts]
+stavegrain = "stavegrain:main"
+
+[tool.setuptools]
+py-modules = ["stavegrain"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

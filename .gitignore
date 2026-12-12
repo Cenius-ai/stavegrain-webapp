@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.demo_run/
+stavegrain_data.json
+stavegrain_data.json.bak-*
+.env
