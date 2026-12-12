@@ -1,0 +1,211 @@
+StaveGrain demo transcript
+generated 2026-12-12 22:46 UTC by demo.sh
+store: a throwaway file inside /work/.demo_run (removed when the demo ends)
+
+== 1. home: fresh store, created on first use ==========================
+
+$ stavegrain home
+StaveGrain 0.1.0  -  stave moisture log, grain reference and toast planner
+store           /work/.demo_run/stavegrain_data.json
+schema          1
+0 readings, 0 schedules
+
+latest reading  none yet - stavegrain moisture add --pct 14.5
+latest schedule none yet - stavegrain toast new --level medium
+
+commands        moisture add|list|summary   grain check|reference   toast new|list|show
+
+== 2. moisture log: five dated readings across three staves ===========
+
+$ stavegrain moisture add --pct 17.6 --date 2026-11-30 --stave S-012 --note stack top, outside face wet
+saved reading #1 2026-11-30 17.6 %
+
+$ stavegrain moisture add --pct 15.8 --date 2026-12-03 --stave S-014 --note end grain, fresh cut
+saved reading #2 2026-12-03 15.8 %
+
+$ stavegrain moisture add --pct 14.6 --date 2026-12-07 --stave S-014 --note second check after re-stacking
+saved reading #3 2026-12-07 14.6 %
+
+$ stavegrain moisture add --pct 12.9 --date 2026-12-10 --stave S-021 --note kiln-adjacent bay
+saved reading #4 2026-12-10 12.9 %
+
+$ stavegrain moisture add --pct 13.4 --date 2026-12-11 --stave S-012 --note top stave, dry side
+saved reading #5 2026-12-11 13.4 %
+
+$ stavegrain moisture list
+readings  5 of 5  (newest measured first, then newest saved)
++----+------------+-------+-------+--------------------------------+
+| id | date       | pct % | stave | note                           |
++----+------------+-------+-------+--------------------------------+
+|  5 | 2026-12-11 |  13.4 | S-012 | top stave, dry side            |
+|  4 | 2026-12-10 |  12.9 | S-021 | kiln-adjacent bay              |
+|  3 | 2026-12-07 |  14.6 | S-014 | second check after re-stacking |
+|  2 | 2026-12-03 |  15.8 | S-014 | end grain, fresh cut           |
+|  1 | 2026-11-30 |  17.6 | S-012 | stack top, outside face wet    |
++----+------------+-------+-------+--------------------------------+
+
+$ stavegrain moisture summary
+moisture summary
+count     5
+min       12.9 %
+max       17.6 %
+mean      14.9 %
+latest    2026-12-11 13.4 % -> in band (band 12.0-16.0 %)
+
+$ stavegrain moisture list --stave S-014
+readings  2 of 2  (newest measured first, then newest saved)
++----+------------+-------+-------+--------------------------------+
+| id | date       | pct % | stave | note                           |
++----+------------+-------+-------+--------------------------------+
+|  3 | 2026-12-07 |  14.6 | S-014 | second check after re-stacking |
+|  2 | 2026-12-03 |  15.8 | S-014 | end grain, fresh cut           |
++----+------------+-------+-------+--------------------------------+
+
+== 3. grain orientation: one favourable lot, one rejected lot ==========
+
+$ stavegrain grain check --ring-angle 72 --deviation 1.5
+grain orientation  -  300 mm stave  -  most severe of three checks
+runout      runout 7.9 mm -> favourable (favourable <= 10.5, acceptable <= 31.5, reject > 31.5)
+ring angle  ring angle 72.0 deg -> quarter-sawn (60-90) -> favourable
+deviation   deviation 1.5 deg -> straight (0-2.0) -> favourable
+------------
+VERDICT     FAVOURABLE
+deciding    runout
+reason      runout 7.9 mm over 300 mm -> favourable (favourable <= 10.5, acceptable <= 31.5, reject > 31.5)
+
+$ stavegrain grain check --ring-angle 24 --deviation 7.5
+grain orientation  -  300 mm stave  -  most severe of three checks
+runout      runout 39.5 mm -> reject (favourable <= 10.5, acceptable <= 31.5, reject > 31.5)
+ring angle  ring angle 24.0 deg -> flat (0-29) -> reject
+deviation   deviation 7.5 deg -> severe (>6.0) -> reject
+------------
+VERDICT     REJECT
+deciding    runout
+reason      runout 39.5 mm over 300 mm -> reject (favourable <= 10.5, acceptable <= 31.5, reject > 31.5)
+
+$ stavegrain grain reference
+grain reference  -  300 mm stave  -  pin this next to the bench
+
+grain deviation (deg off the stave face)
++----------+----------+------------+
+| class    | range    | grade      |
++----------+----------+------------+
+| straight | 0-2.0    | favourable |
+| slight   | >2.0-6.0 | acceptable |
+| severe   | >6.0     | reject     |
++----------+----------+------------+
+
+annual ring angle (deg between ring and face)
++--------------+-------+------------+
+| class        | range | grade      |
++--------------+-------+------------+
+| quarter-sawn | 60-90 | favourable |
+| semi-rift    | 30-59 | acceptable |
+| flat         | 0-29  | reject     |
++--------------+-------+------------+
+
+runout over 300 mm (mm)
++------------+------------------+------------+
+| class      | range            | grade      |
++------------+------------------+------------+
+| favourable | <= 10.5          | favourable |
+| acceptable | 10.5 < r <= 31.5 | acceptable |
+| reject     | > 31.5           | reject     |
++------------+------------------+------------+
+
+formula     runout_mm = round(300 * tan(radians(abs(deviation))), 1)
+precedence  runout > ring angle > deviation
+tie rule    the worst grade wins; on a tie the deciding check is the first in the precedence line
+
+== 4. toasting: build, override, list and inspect ======================
+
+$ stavegrain toast new --level medium
+saved schedule #1  level medium  total 65 min
+
++---+------+--------+-----+-------+
+| # | kind | temp C | min | clock |
++---+------+--------+-----+-------+
+| 1 | ramp |   60.0 |  15 | 0-15  |
+| 2 | hold |   60.0 |  10 | 15-25 |
+| 3 | ramp |  100.0 |  20 | 25-45 |
+| 4 | hold |  100.0 |  20 | 45-65 |
++---+------+--------+-----+-------+
+
+total       65 min
+final hold  100.0 C
+overrides   none
+
+$ stavegrain toast new --level heavy --temp 130 --hold 40
+saved schedule #2  level heavy  total 95 min
+
++---+------+--------+-----+--------+
+| # | kind | temp C | min | clock  |
++---+------+--------+-----+--------+
+| 1 | ramp |   75.0 |  15 | 0-15   |
+| 2 | hold |   75.0 |  15 | 15-30  |
+| 3 | ramp |  125.0 |  25 | 30-55  |
+| 4 | hold |  130.0 |  40 | 55-95* |
++---+------+--------+-----+--------+
+
+total       95 min
+final hold  130.0 C
+overrides   temp overridden (final hold 125.0 C -> 130.0 C); hold overridden (final hold 35 min -> 40 min)
+
+* step changed by --temp / --hold; the rest of the template is untouched
+
+$ stavegrain toast list
+schedules  2 of 2  (newest first)
++----+--------+--------+------------------+------------------+
+| id | level  |  total | final hold       | created (UTC)    |
++----+--------+--------+------------------+------------------+
+|  2 | heavy  | 95 min | 130.0 C* (hold*) | 2026-12-12 22:46 |
+|  1 | medium | 65 min | 100.0 C          | 2026-12-12 22:46 |
++----+--------+--------+------------------+------------------+
+
+$ stavegrain toast show 1
+schedule #1  level medium  created 2026-12-12 22:46 UTC  total 65 min
+
++---+------+--------+-----+-------+
+| # | kind | temp C | min | clock |
++---+------+--------+-----+-------+
+| 1 | ramp |   60.0 |  15 | 0-15  |
+| 2 | hold |   60.0 |  10 | 15-25 |
+| 3 | ramp |  100.0 |  20 | 25-45 |
+| 4 | hold |  100.0 |  20 | 45-65 |
++---+------+--------+-----+-------+
+
+total       65 min
+final hold  100.0 C
+overrides   none
+
+== 5. home again: the store now has content ============================
+
+$ stavegrain home
+StaveGrain 0.1.0  -  stave moisture log, grain reference and toast planner
+store           /work/.demo_run/stavegrain_data.json
+schema          1
+5 readings, 2 schedules
+
+latest reading  2026-12-11  13.4 %  -> in band (band 12.0-16.0 %)
+latest schedule #2 heavy  total 95 min  final hold 130.0 C
+
+commands        moisture add|list|summary   grain check|reference   toast new|list|show
+
+== 6. exit-code matrix ================================================
+documented: 0 success, 1 store/IO failure, 2 invalid input, 3 record not found
+  exit 0  home
+  exit 2  moisture add --pct 55
+  exit 2  moisture add --pct 14.5 --date 2024-13-40
+  exit 2  grain check --ring-angle 95 --deviation 2
+  exit 2  toast new --level hard
+  exit 3  toast show 99
+
+corrupt store is backed up and the command exits 1:
+
+$ stavegrain moisture list   (store file holds "{not json")
+  store file /work/.demo_run/corrupt_store.json is not valid JSON (Expecting property name enclosed in double quotes at line 1)
+  backup written to /work/.demo_run/corrupt_store.json.bak-20261212T224615Z
+  the original file was left untouched - fix or remove it and re-run
+  exit 1
+
+demo complete - every screen rendered seeded content, no network used
